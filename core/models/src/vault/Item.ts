@@ -8,6 +8,7 @@ export const ItemTypes = {
   CreditCard: 'CreditCard',
   Identity: 'Identity',
   Wifi: 'Wifi',
+  SshKey: 'SshKey',
 } as const;
 
 /**

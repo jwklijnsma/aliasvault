@@ -84,6 +84,9 @@ struct ItemFields<'a> {
     wifi_ssid: Option<&'a str>,
     wifi_password: Option<&'a str>,
     wifi_hidden: Option<&'a str>,
+    ssh_private_key: Option<&'a str>,
+    ssh_public_key: Option<&'a str>,
+    ssh_passphrase: Option<&'a str>,
     /// The name, gender and birth date of an alias, or of an identity.
     first_name: Option<&'a str>,
     middle_name: Option<&'a str>,
@@ -274,6 +277,13 @@ fn export_item(item: &VaultItem, document_id: &str, totp_codes: &[crate::vault_i
         custom_fields.push(editable_field("string", gender, Some("Gender")));
     }
 
+    // The CXF ssh-key credential only takes an unencrypted PKCS#8 key, so the key goes out as it is stored.
+    for (value, field_type, label) in [(fields.ssh_private_key, "concealed-string", "Private Key"), (fields.ssh_public_key, "string", "Public Key"), (fields.ssh_passphrase, "concealed-string", "Passphrase")] {
+        if let Some(value) = value {
+            custom_fields.push(editable_field(field_type, value, Some(label)));
+        }
+    }
+
     // A custom field above the first section joins the fields above; every section becomes a custom-fields credential labelled with its name.
     let mut sections: Vec<(&str, Vec<Value>)> = Vec::new();
     for field in &fields.custom {
@@ -445,6 +455,9 @@ fn read_fields(item: &VaultItem) -> ItemFields<'_> {
             "wifi.ssid" => &mut fields.wifi_ssid,
             "wifi.password" => &mut fields.wifi_password,
             "wifi.hidden" => &mut fields.wifi_hidden,
+            "ssh.private_key" => &mut fields.ssh_private_key,
+            "ssh.public_key" => &mut fields.ssh_public_key,
+            "ssh.passphrase" => &mut fields.ssh_passphrase,
             "alias.first_name" if !identity => &mut fields.first_name,
             "alias.last_name" if !identity => &mut fields.last_name,
             "alias.gender" if !identity => &mut fields.gender,

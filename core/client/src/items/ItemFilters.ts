@@ -18,6 +18,7 @@ export const ItemFilter = {
   Note: ItemTypes.Note,
   Identity: ItemTypes.Identity,
   Wifi: ItemTypes.Wifi,
+  SshKey: ItemTypes.SshKey,
 } as const;
 
 /**

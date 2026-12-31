@@ -27,6 +27,7 @@ export const FieldCategories = {
   Contact: 'Contact',
   Address: 'Address',
   Wifi: 'Wifi',
+  Ssh: 'Ssh',
   Custom: 'Custom',
   Notes: 'Notes',
   Metadata: 'Metadata',
@@ -111,6 +112,7 @@ const COUNTRY_OPTIONS: readonly FieldOption[] = COUNTRY_CODES.map(code => ({ Val
  * - CreditCard: Payment card information
  * - Identity: A real person's name, contact details and address
  * - Wifi: A Wi-Fi network name, password and whether the network is hidden
+ * - SshKey: An SSH key pair with the passphrase of its private key
  */
 export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
   /* =================== LOGIN FIELDS =================== */
@@ -535,6 +537,48 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
     DefaultDisplayOrder: 30
   },
 
+  /* =================== SSH KEY FIELDS =================== */
+  // A key file has line breaks that must survive editing, so the private key is a hidden TextArea and not a single-line Hidden field.
+  'ssh.private_key': {
+    FieldKey: 'ssh.private_key',
+    LabelKey: 'fieldLabels.privateKey',
+    FieldType: 'TextArea',
+    IsHidden: true,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      SshKey: { ShowByDefault: true }
+    },
+    EnableHistory: true,
+    Category: FieldCategories.Ssh,
+    DefaultDisplayOrder: 10
+  },
+  'ssh.public_key': {
+    FieldKey: 'ssh.public_key',
+    LabelKey: 'fieldLabels.publicKey',
+    FieldType: 'Text',
+    IsHidden: false,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      SshKey: { ShowByDefault: true }
+    },
+    EnableHistory: true,
+    Category: FieldCategories.Ssh,
+    DefaultDisplayOrder: 20
+  },
+  'ssh.passphrase': {
+    FieldKey: 'ssh.passphrase',
+    LabelKey: 'fieldLabels.passphrase',
+    FieldType: 'Hidden',
+    IsHidden: true,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      SshKey: { ShowByDefault: true }
+    },
+    EnableHistory: true,
+    Category: FieldCategories.Ssh,
+    DefaultDisplayOrder: 30
+  },
+
   /* =================== NOTES FIELDS =================== */
   'notes.content': {
     FieldKey: 'notes.content',
@@ -548,7 +592,8 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
       CreditCard: { ShowByDefault: false },
       Note: { ShowByDefault: false },
       Identity: { ShowByDefault: false },
-      Wifi: { ShowByDefault: false }
+      Wifi: { ShowByDefault: false },
+      SshKey: { ShowByDefault: false }
     },
     EnableHistory: false,
     Category: FieldCategories.Notes,
@@ -677,5 +722,6 @@ export function isSystemFieldPrefix(fieldKey: string): boolean {
          fieldKey.startsWith('card.') ||
          fieldKey.startsWith('identity.') ||
          fieldKey.startsWith('wifi.') ||
+         fieldKey.startsWith('ssh.') ||
          fieldKey.startsWith('notes.');
 }

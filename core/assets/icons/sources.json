@@ -346,6 +346,10 @@
       "source": "heroicons@1.0.6",
       "icon": "outline/switch-horizontal"
     },
+    "terminal": {
+      "source": "heroicons@1.0.6",
+      "icon": "outline/terminal"
+    },
     "translate": {
       "source": "heroicons@1.0.6",
       "icon": "outline/translate"
@@ -452,6 +456,10 @@
       "source": "simple-icons@16.39.0",
       "icon": "discover",
       "note": "Dark wordmark with the orange O; the registered mark is left out."
+    },
+    "ssh-key": {
+      "source": "heroicons@1.0.6",
+      "icon": "outline/terminal"
     }
   },
   "builtin-logo": {

@@ -210,6 +210,24 @@ export const FieldKey = {
    * Type: Checkbox
    */
   WifiHidden: 'wifi.hidden',
+
+  /**
+   * SSH private key field, as the text of the key file (OpenSSH or PEM)
+   * Type: TextArea
+   */
+  SshPrivateKey: 'ssh.private_key',
+
+  /**
+   * SSH public key field, as one authorized_keys line
+   * Type: Text
+   */
+  SshPublicKey: 'ssh.public_key',
+
+  /**
+   * SSH private key passphrase field
+   * Type: Hidden
+   */
+  SshPassphrase: 'ssh.passphrase',
 } as const;
 
 /**

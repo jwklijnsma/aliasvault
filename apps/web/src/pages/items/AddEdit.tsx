@@ -9,6 +9,7 @@ import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFields } from '@aliasvault/client/items/ItemTypeSwitch';
 import { addableLoginIdentifier, DEFAULT_LOGIN_IDENTIFIERS, identifierOfMode, initialLoginIdentifiers, isLoginIdentifierField, loginIdentifierField, switchedLoginIdentifierValues, type LoginIdentifierMode, type LoginIdentifierState } from '@aliasvault/client/items/LoginIdentifierFields';
 import { isNotesFieldShownByDefault } from '@aliasvault/client/items/NotesField';
+import { normalizeSshPrivateKey, readSshPublicKey } from '@aliasvault/client/items/SshKey';
 import { FieldCategories, fieldAppliesToType, FieldKey, FieldTypes, getFieldConfigForType, getFieldLabelKey, getMenuOptionalFields, getSectionOptionalFields, getSystemField, getSystemFieldsForItemType, isFieldHighlighted, isItemType, type Item, type ItemLogo, type ItemType, ItemTypes, itemTypeSupportsTotp, type SystemFieldDefinition } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -22,6 +23,7 @@ import EditCheckboxFormRow from '@/components/forms/EditCheckboxFormRow';
 import EditDateFormRow from '@/components/forms/EditDateFormRow';
 import EditFormRow from '@/components/forms/EditFormRow';
 import EditPasswordFormRow from '@/components/forms/EditPasswordFormRow';
+import EditSecretTextFormRow from '@/components/forms/EditSecretTextFormRow';
 import EditSelectFormRow from '@/components/forms/EditSelectFormRow';
 import EditUsernameFormRow from '@/components/forms/EditUsernameFormRow';
 import EmailDomainField, { EMPTY_EMAIL_DOMAINS } from '@/components/forms/EmailDomainField';
@@ -39,6 +41,7 @@ import ItemAdvancedOptions, { hasAdvancedOptions } from '@/components/items/Item
 import ItemLogoPicker from '@/components/items/ItemLogoPicker';
 import ItemTypeSelector from '@/components/items/ItemTypeSelector';
 import MoveItemsDialog from '@/components/items/MoveItemsDialog';
+import SshKeyActions from '@/components/items/SshKeyActions';
 import LoadingIndicator from '@/components/loading/LoadingIndicator';
 import type { BreadcrumbItem } from '@/components/shared/Breadcrumb';
 import Button from '@/components/shared/Button';
@@ -630,6 +633,15 @@ const ItemAddEditForm: React.FC = () => {
   const loginInputs: Record<string, React.ReactNode> = { [FieldKey.LoginEmail]: emailField, [FieldKey.LoginUsername]: usernameField, [FieldKey.LoginPassword]: passwordField };
 
   /**
+   * Store an SSH private key together with the public key it holds; the public key stays when it is the same key, to keep its comment.
+   */
+  const setSshPrivateKey = (privateKey: string): void => update((current) => {
+    const next = setFieldValue(current, FieldKey.SshPrivateKey, privateKey);
+    const publicKey = readSshPublicKey(privateKey);
+    return publicKey === null || getFieldValue(current, FieldKey.SshPublicKey).startsWith(publicKey) ? next : setFieldValue(next, FieldKey.SshPublicKey, publicKey);
+  });
+
+  /**
    * A system field with an input for its type, with a remove button when it is optional.
    */
   const sectionField = (definition: SystemFieldDefinition, halfWidth: boolean): React.ReactNode => {
@@ -652,6 +664,8 @@ const ItemAddEditForm: React.FC = () => {
       input = <EditCheckboxFormRow id={inputId} label={label} checked={isCheckboxChecked(value)} onChange={checked => onChange(checkboxValue(checked))} />;
     } else if (definition.FieldType === FieldTypes.Date) {
       input = <EditDateFormRow id={inputId} label={label} value={value} onChange={onChange} error={fieldErrorMessage(fieldErrors, definition.FieldKey, value)} />;
+    } else if (definition.FieldKey === FieldKey.SshPrivateKey) {
+      input = <EditSecretTextFormRow id={inputId} label={label} value={value} onChange={setSshPrivateKey} onBlur={() => onChange(normalizeSshPrivateKey(value))} />;
     } else if (definition.FieldType === FieldTypes.Hidden) {
       input = secretField(definition.FieldKey, inputId, label);
     } else {
@@ -759,10 +773,16 @@ const ItemAddEditForm: React.FC = () => {
         <Icon name="refresh" className="w-4 h-4" />
       </button>
     ) : undefined;
+    const sshKeyActions = section.category === FieldCategories.Ssh ? (
+      <SshKeyActions
+        hasKey={getFieldValue(edit, FieldKey.SshPrivateKey) !== ''}
+        onKeyPair={pair => update(current => setFieldValue(setFieldValue(setFieldValue(current, FieldKey.SshPrivateKey, pair.privateKey), FieldKey.SshPublicKey, pair.publicKey), FieldKey.SshPassphrase, ''))}
+      />
+    ) : undefined;
     const shown = section.fields.filter(definition => shouldShowField(definition.FieldKey));
     const shownKeys = new Set(shown.map(definition => definition.FieldKey));
     return (
-      <Section key={section.category} className={isLogin ? 'overflow-visible' : ''} title={sectionTitle(section, regenerateAliasButton)}>
+      <Section key={section.category} className={isLogin ? 'overflow-visible' : ''} title={sectionTitle(section, regenerateAliasButton ?? sshKeyActions)}>
         {shown.map(definition => sectionField(definition, isPinnedHalfWidth(definition.FieldKey, shownKeys)))}
         {isLogin && passkeyBlock}
       </Section>

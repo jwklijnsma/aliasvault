@@ -24,8 +24,11 @@ public struct ItemType {
     /// Wifi item type.
     public static let wifi = "Wifi"
 
+    /// SshKey item type.
+    public static let sshKey = "SshKey"
+
     /// All available item types.
-    public static let all = [login, alias, note, creditCard, identity, wifi]
+    public static let all = [login, alias, note, creditCard, identity, wifi, sshKey]
 
     /// The item types autofill offers to fill a login form (itemTypeSupportsLoginAutofill in core/models).
     public static let loginAutofill: Set<String> = [login, alias]

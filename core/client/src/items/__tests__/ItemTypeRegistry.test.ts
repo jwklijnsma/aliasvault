@@ -24,7 +24,7 @@ describe('ITEM_TYPES', () => {
 
   it('lists the primary types first', () => {
     expect(ITEM_TYPES.slice(0, PRIMARY_ITEM_TYPES.length).every(info => info.primary)).toBe(true);
-    expect(ITEM_TYPES.map(info => info.type)).toEqual([ItemTypes.Login, ItemTypes.Alias, ItemTypes.Note, ItemTypes.CreditCard, ItemTypes.Identity, ItemTypes.Wifi]);
+    expect(ITEM_TYPES.map(info => info.type)).toEqual([ItemTypes.Login, ItemTypes.Alias, ItemTypes.Note, ItemTypes.CreditCard, ItemTypes.Identity, ItemTypes.Wifi, ItemTypes.SshKey]);
   });
 });
 
@@ -52,6 +52,7 @@ describe('getItemSubtitle', () => {
     expect(getItemSubtitle(item(ItemTypes.CreditCard, { 'card.number': '4111 1111 1111 1234' }))).toBe('•••• 1234');
     expect(getItemSubtitle(item(ItemTypes.CreditCard, { 'card.number': '123' }))).toBe('');
     expect(getItemSubtitle(item(ItemTypes.Wifi, { 'wifi.ssid': 'Home' }))).toBe('Home');
+    expect(getItemSubtitle(item(ItemTypes.SshKey, { 'ssh.public_key': 'ssh-ed25519 AAAA jane@laptop' }))).toBe('ED25519 · jane@laptop');
   });
 
   it('shows nothing for a note or a type this build does not know', () => {
@@ -76,6 +77,7 @@ describe('getItemTypeIcon', () => {
     expect(getItemTypeIcon(item(ItemTypes.Note))).toBe('note');
     expect(getItemTypeIcon(item(ItemTypes.Identity))).toBe('identity');
     expect(getItemTypeIcon(item(ItemTypes.Wifi))).toBe('wifi');
+    expect(getItemTypeIcon(item(ItemTypes.SshKey))).toBe('ssh-key');
     expect(getItemTypeIcon(item('FutureType'))).toBe('placeholder');
   });
 });

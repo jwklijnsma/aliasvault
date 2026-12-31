@@ -29,6 +29,7 @@ export const FIELD_SECTIONS: readonly FieldSection[] = [
   { category: FieldCategories.Address, titleKey: 'itemTypes.identity.sections.address' },
   { category: FieldCategories.Contact, titleKey: 'itemTypes.identity.sections.contact' },
   { category: FieldCategories.Wifi, titleKey: 'itemTypes.wifi.title' },
+  { category: FieldCategories.Ssh, titleKey: 'itemTypes.sshKey.title' },
 ];
 
 /**

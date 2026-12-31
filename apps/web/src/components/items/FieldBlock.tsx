@@ -127,6 +127,14 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, fullWidth = false,
           </div>
         );
       case FieldTypes.TextArea:
+        if (field.IsHidden) {
+          return (
+            <div className="col-span-6">
+              {labelElement}
+              <CopyPastePasswordFormRow id={fieldId} label="" value={field.Value} multiline item={item} />
+            </div>
+          );
+        }
         return (
           <div className="col-span-6">
             {!hideLabel && labelElement}
@@ -149,7 +157,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, fullWidth = false,
     <>
       {renderField()}
       {showHistoryModal && (
-        <FieldHistoryModal item={item} fieldKey={field.FieldKey} fieldLabel={label} currentValue={field.Value} isHidden={field.FieldType === FieldTypes.Password || field.FieldType === FieldTypes.Hidden} onClose={() => setShowHistoryModal(false)} />
+        <FieldHistoryModal item={item} fieldKey={field.FieldKey} fieldLabel={label} currentValue={field.Value} isHidden={field.IsHidden || field.FieldType === FieldTypes.Password || field.FieldType === FieldTypes.Hidden} onClose={() => setShowHistoryModal(false)} />
       )}
     </>
   );

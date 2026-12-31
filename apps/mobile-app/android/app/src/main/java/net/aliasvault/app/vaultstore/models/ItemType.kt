@@ -39,9 +39,14 @@ object ItemType {
     const val WIFI = "Wifi"
 
     /**
+     * SshKey item type.
+     */
+    const val SSH_KEY = "SshKey"
+
+    /**
      * All available item types.
      */
-    val all = listOf(LOGIN, ALIAS, NOTE, CREDIT_CARD, IDENTITY, WIFI)
+    val all = listOf(LOGIN, ALIAS, NOTE, CREDIT_CARD, IDENTITY, WIFI, SSH_KEY)
 
     /**
      * The item types autofill offers to fill a login form (itemTypeSupportsLoginAutofill in core/models).

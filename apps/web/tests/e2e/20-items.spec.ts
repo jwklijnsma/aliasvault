@@ -781,4 +781,57 @@ test.describe('20. Items', () => {
       expect(page.url()).toBe(url);
     });
   });
+
+  test('20.16 should generate, keep and edit an SSH key', async ({ app }) => {
+    const { page } = app;
+    let privateKey = '';
+
+    await test.step('generate a key pair in a new SSH key item', async () => {
+      await app.openVault();
+      await page.locator('#topBarQuickCreateButton').click();
+      await page.locator('#quickIdentityType_more').click();
+      await page.locator('#select-item-type-SshKey').click();
+      await page.locator('#service-name').fill('Web server');
+      await page.locator('#ssh-key-generate').click();
+      await expect(page.locator('#ssh-public-key')).toHaveValue(/^ssh-ed25519 AAAA/);
+      privateKey = await page.locator('#ssh-private-key').inputValue();
+      expect(privateKey).toMatch(/^-----BEGIN OPENSSH PRIVATE KEY-----\n[\s\S]+\n-----END OPENSSH PRIVATE KEY-----\n$/);
+      await page.locator('#ssh-public-key').press('End');
+      await page.locator('#ssh-public-key').pressSequentially(' jane@laptop');
+      await app.saveItemButton().click();
+      await app.expectItemView('Web server');
+    });
+
+    await test.step('the item page masks the private key and shows the fingerprint', async () => {
+      const shownKey = page.locator('[id="ssh-private_key"]');
+      await expect(shownKey).toHaveAttribute('type', 'password');
+      await expect(page.locator('#ssh-fingerprint')).toHaveValue(/^SHA256:/);
+      await shownKey.locator('xpath=..').getByRole('button').click();
+      await expect(shownKey).toContainText('BEGIN OPENSSH PRIVATE KEY');
+    });
+
+    await test.step('the form keeps the line breaks and the comment', async () => {
+      await page.getByRole('link', { name: 'Edit item' }).click();
+      await expect(page.locator('#ssh-private-key')).toHaveValue(privateKey);
+      await expect(page.locator('#ssh-public-key')).toHaveValue(/ jane@laptop$/);
+    });
+
+    await test.step('a file that is no key is refused and a key file replaces the key after a confirmation', async () => {
+      await page.locator('#ssh-key-file').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('no key') });
+      await expect(page.getByText('This file is not a private key.')).toBeVisible();
+      await page.locator('#ssh-key-file').setInputFiles({ name: 'id_rsa', mimeType: 'application/octet-stream', buffer: Buffer.from('-----BEGIN RSA PRIVATE KEY-----\r\nAAAA\r\n-----END RSA PRIVATE KEY-----') });
+      await expect(page.getByText('Replace key?')).toBeVisible();
+      await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+      await expect(page.locator('#ssh-private-key')).toHaveValue('-----BEGIN RSA PRIVATE KEY-----\nAAAA\n-----END RSA PRIVATE KEY-----\n');
+      await expect(page.locator('#ssh-public-key')).toHaveValue('');
+      await page.locator('#ssh-public-key').fill('ssh-rsa AAAA old server');
+      await app.saveItemButton().click();
+      await app.expectItemView('Web server');
+    });
+
+    await test.step('the list shows the algorithm and comment', async () => {
+      await app.openVault();
+      await expect(page.locator('.credential-card', { hasText: 'Web server' })).toContainText('RSA · old server');
+    });
+  });
 });

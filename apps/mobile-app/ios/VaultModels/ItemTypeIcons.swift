@@ -84,4 +84,11 @@ public struct ItemTypeIcons {
   <path d="M18.12 16.01A1.58 1.58 0 1 1 16.54 14.44L16.55 14.44C17.42 14.44 18.12 15.14 18.12 16.01Z" fill="#ff6000"/>
 </svg>
 """
+
+    /// ssh-key icon SVG.
+    public static let sshKey = """
+<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke="#2f9e6e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+"""
 }

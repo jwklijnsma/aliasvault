@@ -497,10 +497,13 @@
     "middleName": "Middle Name",
     "networkName": "Network Name",
     "notes": "Notes",
+    "passphrase": "Passphrase",
     "password": "Password",
     "phone": "Phone",
     "pin": "PIN",
     "postalCode": "Postal Code",
+    "privateKey": "Private Key",
+    "publicKey": "Public Key",
     "state": "State",
     "streetAddress": "Street Address",
     "username": "Username",
@@ -679,6 +682,16 @@
       "title": "Note"
     },
     "sectionName": "Section Name",
+    "sshKey": {
+      "addNew": "Add new SSH key",
+      "description": "An SSH key pair to sign in to servers.",
+      "fingerprint": "Fingerprint",
+      "importFile": "Import File",
+      "invalidFile": "This file is not a private key.",
+      "replaceDescription": "This replaces the key pair that is on this form.",
+      "replaceTitle": "Replace key?",
+      "title": "SSH Key"
+    },
     "typeLabel": "Item Type",
     "wifi": {
       "addNew": "Add new Wi-Fi network",

@@ -1,6 +1,8 @@
 import { ItemTypeColors } from '@aliasvault/models/colors';
 import { FieldKey, ItemTypes, getFieldValue, isItemType, itemTypeHasWebsiteUrl } from '@aliasvault/models/vault';
 
+import { describeSshPublicKey } from './SshKey';
+
 import type { TranslationKey } from '@aliasvault/i18n';
 import type { ItemTypeIconKey, UiIconName } from '@aliasvault/models/icons';
 import type { Item, ItemType } from '@aliasvault/models/vault';
@@ -55,6 +57,11 @@ const fullName = (item: ShownItem): string => [fieldText(item, FieldKey.Identity
  * A Wi-Fi item's network name.
  */
 const networkName = (item: ShownItem): string => fieldText(item, FieldKey.WifiSsid);
+
+/**
+ * The algorithm and comment of an SSH key.
+ */
+const sshKeyName = (item: ShownItem): string => describeSshPublicKey(fieldText(item, FieldKey.SshPublicKey));
 
 /**
  * The last four digits of the card number behind a mask.
@@ -181,6 +188,19 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
     subtitle: networkName,
     typeIcon: fixedIcon('wifi'),
   },
+  [ItemTypes.SshKey]: {
+    type: ItemTypes.SshKey,
+    icon: 'terminal',
+    color: ItemTypeColors.sshKey,
+    titleKey: 'itemTypes.sshKey.title',
+    descriptionKey: 'itemTypes.sshKey.description',
+    addNewKey: 'itemTypes.sshKey.addNew',
+    primary: false,
+    autoDetectName: false,
+    supportsAutofill: false,
+    subtitle: sshKeyName,
+    typeIcon: fixedIcon('ssh-key'),
+  },
 };
 
 /**
@@ -192,6 +212,7 @@ export const ITEM_TYPE_MERGE_GROUPS: readonly (readonly ItemType[])[] = [
   [ItemTypes.Note, ItemTypes.CreditCard],
   [ItemTypes.Note, ItemTypes.Identity],
   [ItemTypes.Note, ItemTypes.Wifi],
+  [ItemTypes.Note, ItemTypes.SshKey],
 ];
 
 /**

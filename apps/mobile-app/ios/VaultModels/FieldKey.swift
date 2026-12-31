@@ -102,4 +102,13 @@ public struct FieldKey {
 
     /// Type: Checkbox
     public static let wifiHidden = "wifi.hidden"
+
+    /// Type: TextArea
+    public static let sshPrivateKey = "ssh.private_key"
+
+    /// Type: Text
+    public static let sshPublicKey = "ssh.public_key"
+
+    /// Type: Hidden
+    public static let sshPassphrase = "ssh.passphrase"
 }

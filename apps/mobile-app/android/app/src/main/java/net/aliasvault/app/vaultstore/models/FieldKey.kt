@@ -168,4 +168,19 @@ object FieldKey {
      * Type: Checkbox.
      */
     const val WIFI_HIDDEN = "wifi.hidden"
+
+    /**
+     * Type: TextArea.
+     */
+    const val SSH_PRIVATE_KEY = "ssh.private_key"
+
+    /**
+     * Type: Text.
+     */
+    const val SSH_PUBLIC_KEY = "ssh.public_key"
+
+    /**
+     * Type: Hidden.
+     */
+    const val SSH_PASSPHRASE = "ssh.passphrase"
 }

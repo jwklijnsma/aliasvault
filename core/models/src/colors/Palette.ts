@@ -30,6 +30,7 @@ export const ItemTypeColors = {
   creditCard: '#8c75db',
   identity: '#cc5d8f',
   wifi: '#0094d7',
+  sshKey: '#2f9e6e',
 } as const;
 
 /**

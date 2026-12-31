@@ -315,6 +315,20 @@ fn wifi_items_carry_a_wifi_credential() {
 }
 
 #[test]
+fn ssh_keys_go_out_as_custom_fields() {
+    with_vault(|conn| {
+        insert_item(conn, PERSONAL, IDENTITY, "Server", "SshKey", None);
+        insert_value(conn, PERSONAL, IDENTITY, "ssh.private_key", "line 1\nline 2\n", 0);
+        insert_value(conn, PERSONAL, IDENTITY, "ssh.public_key", "ssh-ed25519 AAAA", 0);
+        insert_value(conn, PERSONAL, IDENTITY, "ssh.passphrase", "secret", 0);
+        let (_, document) = export(conn, &options(PERSONAL));
+
+        let expected = [("Private Key", "concealed-string", "line 1\nline 2"), ("Public Key", "string", "ssh-ed25519 AAAA"), ("Passphrase", "concealed-string", "secret")];
+        assert_eq!(custom_fields(item(&document, "Server")), expected.map(|(label, field_type, value)| (label.to_string(), field_type.to_string(), value.to_string())));
+    });
+}
+
+#[test]
 fn an_identity_with_only_a_name_has_no_address_credential() {
     with_vault(|conn| {
         insert_item(conn, PERSONAL, IDENTITY, "Partner", "Identity", None);

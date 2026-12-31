@@ -17,6 +17,7 @@ import { buildFolderBreadcrumbs } from '@/components/items/FolderBreadcrumbs';
 import ItemIcon from '@/components/items/ItemIcon';
 import { ItemTypePill } from '@/components/items/ItemTypeSelector';
 import ItemViewMenu from '@/components/items/ItemViewMenu';
+import SshKeyFingerprint from '@/components/items/SshKeyFingerprint';
 import WifiQrCodeModal from '@/components/items/WifiQrCodeModal';
 import LoadingIndicator from '@/components/loading/LoadingIndicator';
 import type { BreadcrumbItem } from '@/components/shared/Breadcrumb';
@@ -216,6 +217,13 @@ const ItemView: React.FC = () => {
             </div>
             <FieldGrid fields={fields} item={item} fullWidth={(f): boolean => inSideColumn || shouldBeFullWidth(f, fields)} />
           </Card>
+        );
+      case FieldCategories.Ssh:
+        return fields.length > 0 && (
+          <Section key={section.category} title={t(section.titleKey)}>
+            <FieldGrid fields={fields} item={item} fullWidth={(): boolean => true} />
+            <SshKeyFingerprint publicKey={getFieldValue(item, FieldKey.SshPublicKey) ?? ''} item={item} />
+          </Section>
         );
       default:
         return fields.length > 0 && (
