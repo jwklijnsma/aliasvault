@@ -830,4 +830,30 @@ test.describe('20. Items', () => {
       }
     });
   });
+
+  test('20.99 TEMP near-limit attachment', async ({ app, testUser }) => {
+    test.setTimeout(400_000);
+    const { page } = app;
+    const { writeFileSync } = await import('node:fs');
+    const data = randomBytes(95 * 1024 * 1024);
+    writeFileSync('/tmp/near-limit.bin', data);
+    await app.createLogin('Near limit');
+    await page.getByRole('link', { name: 'Edit item' }).click();
+    await page.locator('[data-add-field-menu]').last().click();
+    await page.getByRole('button', { name: 'Attachments', exact: true }).click();
+    await page.locator('input[type="file"]').setInputFiles('/tmp/near-limit.bin');
+    await expect(page.getByText('near-limit.bin', { exact: false })).toBeVisible({ timeout: 60_000 });
+    const start = Date.now();
+    await app.saveItemButton().click();
+    await expect(page.getByText('Item updated successfully')).toBeVisible({ timeout: 180_000 });
+    console.info('TEMP save ms', Date.now() - start);
+    await app.logout();
+    await app.login(testUser.username, testUser.password);
+    await app.openVault();
+    await page.locator('.credential-card', { hasText: 'Near limit' }).click();
+    const download = page.waitForEvent('download', { timeout: 120_000 });
+    await page.getByTitle('near-limit.bin').click();
+    expect(readFileSync(await (await download).path()).equals(data)).toBe(true);
+    console.info('TEMP total ms', Date.now() - start);
+  });
 });
