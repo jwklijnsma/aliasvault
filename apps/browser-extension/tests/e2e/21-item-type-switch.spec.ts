@@ -71,4 +71,30 @@ test.describe.serial('21. Item Type Switch', () => {
     await expect(popup.locator(FieldSelectors.ITEM_NAME)).toBeVisible();
     await expect(popup.locator(ButtonSelectors.ITEM_TYPE_SELECTOR).locator('..')).toContainText('Identity');
   });
+
+  test('21.4 should mask an SSH private key and keep its line breaks', async () => {
+    const { popup } = client;
+    const privateKey = '-----BEGIN OPENSSH PRIVATE KEY-----\nAAAA\n-----END OPENSSH PRIVATE KEY-----\n';
+    const keyName = `SSH ${Date.now()}`;
+
+    await test.step('create an SSH key item', async () => {
+      await client.goToVault();
+      await popup.locator(ButtonSelectors.ADD_NEW_ITEM).click();
+      await popup.locator(ButtonSelectors.ADD_ITEM_TYPE_MORE).click();
+      await popup.locator('#select-item-type-SshKey').click();
+      await popup.fill(FieldSelectors.ITEM_NAME, keyName);
+      await popup.locator('[id="ssh.private_key"]').fill(privateKey);
+      await expect(popup.locator('[id="ssh.private_key"]')).toHaveCSS('-webkit-text-security', 'disc');
+      await popup.click(ButtonSelectors.SAVE);
+      await waitForCredentialSaved(popup, keyName);
+    });
+
+    await test.step('the item page masks the key and the form keeps its line breaks', async () => {
+      await client.goToVault().then((c) => c.clickCredential(keyName));
+      await expect(popup.locator('[id="ssh.private_key"]')).toHaveAttribute('type', 'password');
+      await expect(popup.getByText('BEGIN OPENSSH PRIVATE KEY')).toHaveCount(0);
+      await client.openEditForm();
+      await expect(popup.locator('[id="ssh.private_key"]')).toHaveValue(privateKey);
+    });
+  });
 });

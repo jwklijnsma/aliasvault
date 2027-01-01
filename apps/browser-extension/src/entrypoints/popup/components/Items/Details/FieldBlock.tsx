@@ -171,6 +171,14 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, itemId, manifestId, hide
       );
 
     case FieldTypes.TextArea:
+      if (field.IsHidden) {
+        return (
+          <>
+            <FormInputCopyToClipboard id={field.FieldKey} label={label} value={value} type="password" labelSuffix={HistoryButton} itemId={itemId} manifestId={manifestId} />
+            {HistoryModal}
+          </>
+        );
+      }
       // Use safe React rendering for multi-line text with clickable links
       return (
         <div>

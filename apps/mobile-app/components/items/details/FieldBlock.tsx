@@ -253,6 +253,14 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
       );
 
     case FieldTypes.TextArea:
+      if (field.IsHidden) {
+        return (
+          <>
+            <FormInputCopyToClipboard label={hideLabel ? '' : label} value={value} type="password" labelSuffix={HistoryButton} item={item} />
+            {HistorySheet}
+          </>
+        );
+      }
       return (
         <View style={styles.container}>
           {renderTextArea(value)}

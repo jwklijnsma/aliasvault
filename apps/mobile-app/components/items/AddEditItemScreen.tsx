@@ -49,6 +49,7 @@ import { LoginIdentifierSwitcher } from '@/components/form/LoginIdentifierSwitch
 import { FormField } from '@/components/form/FormField';
 import { FormSection } from '@/components/form/FormSection';
 import { HiddenField } from '@/components/form/HiddenField';
+import { HiddenTextArea } from '@/components/form/HiddenTextArea';
 import { ItemNameField, ItemNameFieldRef } from '@/components/form/ItemNameField';
 import { MultiValueField } from '@/components/form/MultiValueField';
 import { ResizableTextArea } from '@/components/form/ResizableTextArea';
@@ -1209,6 +1210,9 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       }
 
       case FieldTypes.TextArea:
+        if (getSystemField(fieldKey)?.IsHidden) {
+          return <HiddenTextArea value={stringValue} onChangeText={(val) => handleFieldChange(fieldKey, val)} label={label} onRemove={onRemove} testID={testID} />;
+        }
         return (
           <ResizableTextArea
             value={stringValue}

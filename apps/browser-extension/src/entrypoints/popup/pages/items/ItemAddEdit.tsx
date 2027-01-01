@@ -33,6 +33,7 @@ import EmailDomainField, { detectEmailMode, EMPTY_EMAIL_DOMAINS, type EmailDomai
 import { FormInput } from '@/entrypoints/popup/components/Forms/FormInput';
 import FormSection from '@/entrypoints/popup/components/Forms/FormSection';
 import HiddenField from '@/entrypoints/popup/components/Forms/HiddenField';
+import { HiddenTextArea } from '@/entrypoints/popup/components/Forms/HiddenTextArea';
 import IdentityEmailSuggestions from '@/entrypoints/popup/components/Forms/IdentityEmailSuggestions';
 import LoginIdentifierSwitcher from '@/entrypoints/popup/components/Forms/LoginIdentifierSwitcher';
 import MultiValueField from '@/entrypoints/popup/components/Forms/MultiValueField';
@@ -1392,6 +1393,9 @@ const ItemAddEdit: React.FC = () => {
         );
 
       case FieldTypes.TextArea:
+        if (getSystemField(fieldKey)?.IsHidden) {
+          return <HiddenTextArea id={fieldKey} label={label} value={stringValue} onChange={(val) => handleFieldChange(fieldKey, val)} />;
+        }
         return wrapWithRemoveButton(
           <div>
             {label && (
