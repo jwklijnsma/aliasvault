@@ -93,7 +93,8 @@ test.describe.serial('21. Item Type Switch', () => {
       await client.goToVault().then((c) => c.clickCredential(keyName));
       await expect(popup.locator('[id="ssh.private_key"]')).toHaveAttribute('type', 'password');
       await expect(popup.getByText('BEGIN OPENSSH PRIVATE KEY')).toHaveCount(0);
-      await client.openEditForm();
+      // Not openEditForm(): that waits for the username field, which an SSH key does not have.
+      await popup.locator(ButtonSelectors.EDIT_ITEM).click();
       await expect(popup.locator('[id="ssh.private_key"]')).toHaveValue(privateKey);
     });
   });
